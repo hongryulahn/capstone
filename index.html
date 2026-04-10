@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>스도쿠 풀이기</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#74ebd5,#9face6);
+    text-align:center;
+    margin:0;
+    padding:40px;
+}
+
+h1{
+    color:#333;
+}
+
+table{
+    margin:auto;
+    border-collapse:collapse;
+}
+
+td{
+    border:1px solid #555;
+}
+
+input{
+    width:40px;
+    height:40px;
+    text-align:center;
+    font-size:18px;
+    border:none;
+}
+
+tr:nth-child(3n) td{
+    border-bottom:3px solid black;
+}
+
+td:nth-child(3n){
+    border-right:3px solid black;
+}
+
+tr:first-child td{
+    border-top:3px solid black;
+}
+
+td:first-child{
+    border-left:3px solid black;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#45a049;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🧩 스도쿠 풀이기</h1>
+
+<table id="grid"></table>
+
+<br>
+
+<button onclick="solveSudoku()">자동 풀이</button>
+<button onclick="clearGrid()">초기화</button>
+
+<script>
+
+const grid = document.getElementById("grid");
+
+for(let r=0;r<9;r++){
+    let row = document.createElement("tr");
+
+    for(let c=0;c<9;c++){
+        let cell = document.createElement("td");
+        let input = document.createElement("input");
+
+        input.type="number";
+        input.min=1;
+        input.max=9;
+
+        cell.appendChild(input);
+        row.appendChild(cell);
+    }
+
+    grid.appendChild(row);
+}
+
+function getBoard(){
+    let board=[];
+
+    for(let r=0;r<9;r++){
+        board[r]=[];
+
+        for(let c=0;c<9;c++){
+            let val=grid.rows[r].cells[c].firstChild.value;
+            board[r][c]=val?parseInt(val):0;
+        }
+    }
+
+    return board;
+}
+
+function setBoard(board){
+    for(let r=0;r<9;r++){
+        for(let c=0;c<9;c++){
+            grid.rows[r].cells[c].firstChild.value=board[r][c];
+        }
+    }
+}
+
+function isValid(board,row,col,num){
+
+    for(let x=0;x<9;x++){
+        if(board[row][x]==num || board[x][col]==num)
+            return false;
+    }
+
+    let startRow=row-row%3;
+    let startCol=col-col%3;
+
+    for(let r=0;r<3;r++){
+        for(let c=0;c<3;c++){
+            if(board[startRow+r][startCol+c]==num)
+                return false;
+        }
+    }
+
+    return true;
+}
+
+function solve(board){
+
+    for(let r=0;r<9;r++){
+        for(let c=0;c<9;c++){
+
+            if(board[r][c]==0){
+
+                for(let num=1;num<=9;num++){
+
+                    if(isValid(board,r,c,num)){
+                        board[r][c]=num;
+
+                        if(solve(board))
+                            return true;
+
+                        board[r][c]=0;
+                    }
+
+                }
+
+                return false;
+            }
+
+        }
+    }
+
+    return true;
+}
+
+function solveSudoku(){
+
+    let board=getBoard();
+
+    if(solve(board))
+        setBoard(board);
+    else
+        alert("해결할 수 없는 스도쿠입니다");
+
+}
+
+function clearGrid(){
+
+    for(let r=0;r<9;r++){
+        for(let c=0;c<9;c++){
+            grid.rows[r].cells[c].firstChild.value="";
+        }
+    }
+
+}
+
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WVN6JFV3P8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-WVN6JFV3P8');
+</script>
+
+</body>
+</html>
+
